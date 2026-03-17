@@ -97,4 +97,30 @@ describe('Startup Directory Validation', () => {
     // Should still start with the valid directory
     expect(result.stderr).toContain('Secure MCP Filesystem Server running on stdio');
   });
+
+  it('should handle directories with tilde (~) prefix in name', async () => {
+    // Create a directory with ~ prefix (common convention to sort folders to top)
+    const tildeDir = path.join(testDir, '~MyFolder');
+    await fs.mkdir(tildeDir, { recursive: true });
+
+    const result = await spawnServer([tildeDir]);
+
+    // Server should start successfully (not crash)
+    expect(result.stderr).toContain('Secure MCP Filesystem Server running on stdio');
+    expect(result.stderr).not.toContain('Error:');
+    expect(result.exitCode).not.toBe(1);
+  });
+
+  it('should handle paths containing tilde (~) character in middle of path', async () => {
+    // Create nested directories with ~ in the name
+    const nestedTildeDir = path.join(testDir, 'Projects', '~Important');
+    await fs.mkdir(nestedTildeDir, { recursive: true });
+
+    const result = await spawnServer([nestedTildeDir]);
+
+    // Server should start successfully (not crash)
+    expect(result.stderr).toContain('Secure MCP Filesystem Server running on stdio');
+    expect(result.stderr).not.toContain('Error:');
+    expect(result.exitCode).not.toBe(1);
+  });
 });

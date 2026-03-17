@@ -225,6 +225,23 @@ describe('Path Utilities', () => {
     it('leaves other paths unchanged', () => {
       expect(expandHome('C:/test')).toBe('C:/test');
     });
+
+    it('treats ~MyFolder as literal path, not home directory expansion', () => {
+      // Paths like ~MyFolder should NOT be expanded to home directory
+      // This is a common convention to sort folders to top of directory listings
+      expect(expandHome('~MyFolder')).toBe('~MyFolder');
+      expect(expandHome('/path/to/~MyFolder')).toBe('/path/to/~MyFolder');
+      expect(expandHome('/Volumes/Drive/Projects/~MyFolder')).toBe('/Volumes/Drive/Projects/~MyFolder');
+    });
+
+    it('handles edge cases with tilde in different positions', () => {
+      // Tilde in middle of path should be preserved
+      expect(expandHome('/path/~MyFolder/subdir')).toBe('/path/~MyFolder/subdir');
+      // Multiple tildes
+      expect(expandHome('~Folder1/~Folder2')).toBe('~Folder1/~Folder2');
+      // Tilde at end
+      expect(expandHome('/path/file~')).toBe('/path/file~');
+    });
   });
 
   describe('WSL path handling (issue #2795 fix)', () => {
